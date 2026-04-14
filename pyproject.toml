@@ -1,0 +1,27 @@
+[tool.poetry]
+name = "place-booking-itis-project"
+version = "0.1.0"
+description = "Backend for place booking"
+authors = ["Author <author@example.com>"]
+readme = "README.md"
+packages = [{include = "src"}]
+
+[tool.poetry.dependencies]
+python = "^3.10"
+fastapi = "^0.110.0"
+uvicorn = "^0.29.0"
+pydantic = "^2.6.0"
+pydantic-settings = "^2.2.0"
+sqlalchemy = {extras = ["asyncio"], version = "^2.0.28"}
+asyncpg = "^0.29.0"
+dishka = "^1.1.0"
+pyjwt = "^2.8.0"
+casbin = "^1.43.0"
+ruff = "^0.15.10"
+python-multipart = "^0.0.26"
+greenlet = "^3.4.0"
+bcrypt = "^5.0.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

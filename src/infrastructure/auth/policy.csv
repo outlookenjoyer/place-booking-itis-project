@@ -1,0 +1,9 @@
+p, admin, /floors*, (GET|POST|PATCH|DELETE)
+p, admin, /workplaces*, (GET|POST|PATCH|DELETE)
+p, admin, /bookings*, (GET|POST|PATCH|DELETE)
+p, admin, /me, (GET)
+
+p, employee, /floors*, (GET)
+p, employee, /workplaces*, (GET)
+p, employee, /bookings*, (GET|POST|PATCH)
+p, employee, /me, (GET)
