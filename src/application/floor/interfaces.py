@@ -1,0 +1,6 @@
+from typing import Protocol
+from src.domain.entities import Floor
+
+class IFloorRepository(Protocol):
+    async def get_all(self) -> list[Floor]: ...
+    async def get_by_id(self, floor_id: str) -> Floor | None: ...
