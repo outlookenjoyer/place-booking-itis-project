@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "place-booking.fullname" . }}-app
+  labels:
+    {{- include "place-booking.labels" . | nindent 4 }}
+    app.kubernetes.io/component: app
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - port: {{ .Values.service.port }}
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    {{- include "place-booking.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: app

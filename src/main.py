@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from dishka import make_async_container
 from dishka.integrations.fastapi import setup_dishka
 from contextlib import asynccontextmanager
+from prometheus_fastapi_instrumentator import Instrumentator
 
 from src.presentation.http.routes.router import router
 from src.application.ioc import ApplicationProvider
@@ -32,6 +33,8 @@ app = FastAPI(
     description="Backend for place booking",
     lifespan=lifespan
 )
+
+Instrumentator().instrument(app).expose(app)
 
 app.middleware("http")(auth_middleware)
 
