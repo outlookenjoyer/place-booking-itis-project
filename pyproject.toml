@@ -21,6 +21,7 @@ ruff = "^0.15.10"
 python-multipart = "^0.0.26"
 greenlet = "^3.4.0"
 bcrypt = "^5.0.0"
+prometheus-fastapi-instrumentator = "^7.1.0"
 
 [build-system]
 requires = ["poetry-core"]
