@@ -1,6 +1,7 @@
 {{- if .Values.ingress.enabled -}}
 {{- $fullName := include "place-booking.fullname" . -}}
-{{- $svcPort := .Values.service.port -}}
+{{- $appSvcPort := .Values.service.port -}}
+{{- $frontendSvcPort := .Values.frontend.service.port -}}
 {{- if and .Values.ingress.className (not (semverCompare ">=1.18-0" .Capabilities.KubeVersion.GitVersion)) }}
   {{- if not (hasKey .Values.ingress.annotations "kubernetes.io/ingress.class") }}
   {{- $_ := set .Values.ingress.annotations "kubernetes.io/ingress.class" .Values.ingress.className}}
@@ -38,10 +39,18 @@ spec:
   {{- end }}
   rules:
     {{- range .Values.ingress.hosts }}
-    - host: {{ .host | quote }}
+    -{{ with .host }}
+      host: {{ . | quote }}{{ end }}
       http:
         paths:
           {{- range .paths }}
+          {{- $backend := default "app" .backend -}}
+          {{- $svcName := printf "%s-app" $fullName -}}
+          {{- $svcPort := $appSvcPort -}}
+          {{- if eq $backend "frontend" -}}
+          {{- $svcName = printf "%s-frontend" $fullName -}}
+          {{- $svcPort = $frontendSvcPort -}}
+          {{- end }}
           - path: {{ .path }}
             {{- if and .pathType (semverCompare ">=1.18-0" $.Capabilities.KubeVersion.GitVersion) }}
             pathType: {{ .pathType }}
@@ -49,11 +58,11 @@ spec:
             backend:
               {{- if semverCompare ">=1.19-0" $.Capabilities.KubeVersion.GitVersion }}
               service:
-                name: {{ $fullName }}-app
+                name: {{ $svcName }}
                 port:
                   number: {{ $svcPort }}
               {{- else }}
-              serviceName: {{ $fullName }}-app
+              serviceName: {{ $svcName }}
               servicePort: {{ $svcPort }}
               {{- end }}
           {{- end }}
