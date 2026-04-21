@@ -23,15 +23,115 @@ service:
   type: ClusterIP
   port: 8000
 
+frontend:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: danilagorlov/office-workplaces
+    pullPolicy: Always
+    tag: "amd64"
+  service:
+    type: ClusterIP
+    port: 80
+  containerPort: 80
+  resources:
+    limits:
+      cpu: 100m
+      memory: 128Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
+
+prometheus:
+  enabled: true
+  image:
+    repository: prom/prometheus
+    pullPolicy: IfNotPresent
+    tag: "v2.55.1"
+  service:
+    type: ClusterIP
+    port: 9090
+  scrapeInterval: 15s
+  resources:
+    limits:
+      cpu: 200m
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+grafana:
+  enabled: true
+  image:
+    repository: grafana/grafana
+    pullPolicy: IfNotPresent
+    tag: "11.5.2"
+  service:
+    type: ClusterIP
+    port: 3000
+  adminUser: admin
+  adminPassword: admin
+  rootUrl: "%(protocol)s://%(domain)s/grafana/"
+  anonymous:
+    enabled: true
+    role: Viewer
+  resources:
+    limits:
+      cpu: 200m
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
 ingress:
   enabled: true
   className: "nginx"
   annotations: {}
   hosts:
-    - host: place-booking.local
+    - host: ""
       paths:
+        - path: /health
+          pathType: Prefix
+          backend: app
+        - path: /metrics
+          pathType: Prefix
+          backend: app
+        - path: /prometheus
+          pathType: Prefix
+          backend: prometheus
+        - path: /grafana
+          pathType: Prefix
+          backend: grafana
+        - path: /docs
+          pathType: Prefix
+          backend: app
+        - path: /openapi.json
+          pathType: Exact
+          backend: app
+        - path: /redoc
+          pathType: Prefix
+          backend: app
+        - path: /register
+          pathType: Prefix
+          backend: app
+        - path: /login
+          pathType: Prefix
+          backend: app
+        - path: /me
+          pathType: Prefix
+          backend: app
+        - path: /floors
+          pathType: Prefix
+          backend: app
+        - path: /workplaces
+          pathType: Prefix
+          backend: app
+        - path: /bookings
+          pathType: Prefix
+          backend: app
         - path: /
-          pathType: ImplementationSpecific
+          pathType: Prefix
+          backend: frontend
   tls: []
 
 resources:
